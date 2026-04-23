@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crochet Design Gallery - Interactive Carousel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: url('https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/71a1fa41577ca772ae7c883606c8caf531e930ae.jpg') repeat center center fixed;
+            background-size: 400px 400px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #4a3f35;
+            position: relative;
+        }
+
+        /* Overlay to soften the texture and ensure readability */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(250, 247, 242, 0.85);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: #5d4037;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6d4c41;
+            margin-bottom: 3rem;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(93, 64, 55, 0.35);
+            background: #fff;
+            border: 4px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            overflow: hidden;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-out;
+            transform: scale(1.05);
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(93, 64, 55, 0.9) 0%, rgba(93, 64, 55, 0.4) 50%, transparent 100%);
+            padding: 60px 40px 40px;
+            color: white;
+            text-align: left;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.6s ease 0.3s;
+        }
+
+        .carousel-slide.active .slide-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .slide-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .slide-content p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            max-width: 500px;
+        }
+
+        .slide-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation Arrows */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: #5d4037;
+        }
+
+        .nav-btn:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn.prev { left: 20px; }
+        .nav-btn.next { right: 20px; }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Indicators */
+        .indicators {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: white;
+            transform: scale(1.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .indicator:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            width: 0%;
+            z-index: 10;
+            transition: width 0.1s linear;
+        }
+
+        /* Controls Info */
+        .controls-info {
+            margin-top: 2rem;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            color: #6d4c41;
+            font-size: 0.9rem;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px 16px;
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .control-item svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .carousel { height: 350px; }
+            .slide-content { padding: 40px 25px 30px; }
+            .slide-content h2 { font-size: 1.5rem; }
+            .nav-btn { width: 40px; height: 40px; }
+            .nav-btn.prev { left: 10px; }
+            .nav-btn.next { right: 10px; }
+        }
+
+        /* Pause on hover indicator */
+        .pause-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .carousel-wrapper:hover .pause-indicator {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Crochet Design Gallery</h1>
+        <p class="subtitle">Handcrafted with love • Auto-playing carousel</p>
+
+        <div class="carousel-wrapper" id="carouselWrapper">
+            <div class="carousel" id="carousel">
+                
+                <!-- Slide 1: Amigurumi Cats -->
+                <div class="carousel-slide active">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.mariskavos.nl/da4ea6a5ef48937b64588cad10d281ddcd078429.jpg" alt="Amigurumi Cat Designs">
+                    <div class="slide-content">
+                        <span class="slide-badge">Amigurumi</span>
+                        <h2>Charming Cat Companions</h2>
+                        <p>Adorable plush crochet cats with textured stitches, perfect for gifting or home decor accents.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 2: Lace Doily -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/ef14e69769dce0b95ad969389ab00c0a8bb4d798.jpg" alt="Intricate Lace Doily">
+                    <div class="slide-content">
+                        <span class="slide-badge">Home Decor</span>
+                        <h2>Intricate Lace Doily</h2>
+                        <p>Delicate pineapple patterns crafted with fine thread for elegant table centerpieces.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Modern Blanket -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/nanascraftyhome.com/44f213986ec9e51d230427f36dadce1dfc82a38a.jpg" alt="Modern Crochet Blanket">
+                    <div class="slide-content">
+                        <span class="slide-badge">Blankets</span>
+                        <h2>Modern Striped Blanket</h2>
+                        <p>Textured stripes in forest green and mustard create a cozy, contemporary throw.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 4: Romantic Doilies -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/stateless.patterncenter.com/a22bc1535250faf4ca6d6d5de5dea8ef8ec2e553.jpg" alt="Romantic Lace Collection">
+                    <div class="slide-content">
+                        <span class="slide-badge">Vintage Style</span>
+                        <h2>Romantic Lace Collection</h2>
+                        <p>Three stunning doily designs featuring floral motifs and heirloom-quality craftsmanship.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 5: Granny Square Blanket -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.anniedesigncrochet.com/1ec0a162c40c47aafbd4f29552eb7ea0acf41ed7.jpg" alt="Colorful Granny Squares">
+                    <div class="slide-content">
+                        <span class="slide-badge">Scrap Buster</span>
+                        <h2>Vibrant Granny Squares</h2>
+                        <p>A rainbow of sunburst squares joined together in a cheerful, bohemian blanket design.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 6: Duck Family -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.mariskavos.nl/cd8e713c0cf44c7bd63d121ca8ba839359decf53.webp" alt="Amigurumi Duck Family">
+                    <div class="slide-content">
+                        <span class="slide-badge">Amigurumi</span>
+                        <h2>Duck Family Trio</h2>
+                        <p>Chunky yarn ducklings in green and white with adorable beak details and tiny wings.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 7: Pink Doily -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/750ddd823cf85f7357cfa63b6dbd95e234dce67e.jpg" alt="Pink Heart Doily">
+                    <div class="slide-content">
+                        <span class="slide-badge">Lace Art</span>
+                        <h2>Pink Heart Doily</h2>
+                        <p>A delicate heart-shaped lace piece in soft pink, perfect for romantic home styling.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 8: Quick Amigurumi -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/blogger.googleusercontent.com/558a8e762c37a0ae06ac44d46e9d4cee7dd51acd.jpg" alt="Quick Amigurumi Collection">
+                    <div class="slide-content">
+                        <span class="slide-badge">Quick Projects</span>
+                        <h2>20-Minute Amigurumi</h2>
+                        <p>Fast and cute mini creations including octopi, bunnies, and chick keychains.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 9: Dream Catcher -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/44bb5754b9437ca38040345889d55b026c0d932f.jpg" alt="Crochet Dream Catcher">
+                    <div class="slide-content">
+                        <span class="slide-badge">Wall Art</span>
+                        <h2>Boho Dream Catchers</h2>
+                        <p>Vibrant mandala circles with feather tassels for bohemian wall hanging decor.</p>
+                    </div>
+                </div>
+
+                <!-- Slide 10: Baby Blanket -->
+                <div class="carousel-slide">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.ilikecrochet.com/afae9d5fddcb8d184404623a9331c98d372ca554.jpg" alt="Modern Lace Baby Blanket">
+                    <div class="slide-content">
+                        <span class="slide-badge">Baby Gifts</span>
+                        <h2>Modern Lace Baby Blanket</h2>
+                        <p>Soft pastel stripes with openwork lace panels for the perfect heirloom baby gift.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar" id="progressBar"></div>
+
+            <!-- Pause Indicator -->
+            <div class="pause-indicator">⏸ Paused</div>
+
+            <!-- Navigation Buttons -->
+            <button class="nav-btn prev" id="prevBtn" aria-label="Previous slide">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <button class="nav-btn next" id="nextBtn" aria-label="Next slide">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+
+            <!-- Indicators -->
+            <div class="indicators" id="indicators"></div>
+        </div>
+
+        <div class="controls-info">
+            <div class="control-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Auto-play every 4s</span>
+            </div>
+            <div class="control-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11"/>
+                </svg>
+                <span>Hover to pause</span>
+            </div>
+            <div class="control-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+                </svg>
+                <span>Click dots to jump</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const carousel = document.getElementById('carousel');
+            const slides = document.querySelectorAll('.carousel-slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicatorsContainer = document.getElementById('indicators');
+            const progressBar = document.getElementById('progressBar');
+            const wrapper = document.getElementById('carouselWrapper');
+
+            let currentSlide = 0;
+            let autoPlayInterval;
+            let progressInterval;
+            let isPaused = false;
+            const slideDuration = 4000; // 4 seconds per slide
+            const totalSlides = slides.length;
+
+            // Create indicators
+            slides.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('indicator');
+                if (index === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(index));
+                indicatorsContainer.appendChild(dot);
+            });
+
+            const indicators = document.querySelectorAll('.indicator');
+
+            function updateSlides() {
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active');
+                    indicators[index].classList.remove('active');
+                });
+                
+                slides[currentSlide].classList.add('active');
+                indicators[currentSlide].classList.add('active');
+            }
+
+            function goToSlide(index) {
+                currentSlide = index;
+                if (currentSlide >= totalSlides) currentSlide = 0;
+                if (currentSlide < 0) currentSlide = totalSlides - 1;
+                updateSlides();
+                resetProgress();
+            }
+
+            function nextSlide() {
+                goToSlide(currentSlide + 1);
+            }
+
+            function prevSlide() {
+                goToSlide(currentSlide - 1);
+            }
+
+            function startProgress() {
+                let width = 0;
+                const increment = 100 / (slideDuration / 50); // Update every 50ms
+                
+                progressInterval = setInterval(() => {
+                    width += increment;
+                    if (width >= 100) width = 100;
+                    progressBar.style.width = width + '%';
+                }, 50);
+            }
+
+            function resetProgress() {
+                clearInterval(progressInterval);
+                progressBar.style.width = '0%';
+                if (!isPaused) startProgress();
+            }
+
+            function startAutoPlay() {
+                clearInterval(autoPlayInterval);
+                resetProgress();
+                autoPlayInterval = setInterval(nextSlide, slideDuration);
+            }
+
+            function stopAutoPlay() {
+                clearInterval(autoPlayInterval);
+                clearInterval(progressInterval);
+            }
+
+            // Event Listeners
+            nextBtn.addEventListener('click', () => {
+                nextSlide();
+                if (!isPaused) startAutoPlay();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                prevSlide();
+                if (!isPaused) startAutoPlay();
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    prevSlide();
+                    if (!isPaused) startAutoPlay();
+                } else if (e.key === 'ArrowRight') {
+                    nextSlide();
+                    if (!isPaused) startAutoPlay();
+                }
+            });
+
+            // Pause on hover
+            wrapper.addEventListener('mouseenter', () => {
+                isPaused = true;
+                stopAutoPlay();
+            });
+
+            wrapper.addEventListener('mouseleave', () => {
+                isPaused = false;
+                startAutoPlay();
+            });
+
+            // Touch support for mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            carousel.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                isPaused = true;
+                stopAutoPlay();
+            }, {passive: true});
+
+            carousel.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+                isPaused = false;
+                startAutoPlay();
+            }, {passive: true});
+
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+                
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            }
+
+            // Initialize
+            startAutoPlay();
+
+            // Preload images for smoother transitions
+            slides.forEach(slide => {
+                const img = slide.querySelector('img');
+                if (img) {
+                    const preloadImg = new Image();
+                    preloadImg.src = img.src;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
